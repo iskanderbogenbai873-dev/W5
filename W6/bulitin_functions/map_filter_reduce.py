@@ -1,27 +1,41 @@
-def myfunc(n):
-  return len(n)
+import psycopg2
 
-x = map(myfunc, ('apple', 'banana', 'cherry'))
+conn = psycopg2.connect(
+    host="localhost",
+    database="postgres",
+    user="lazzatukasheva"
+)
+print("Подключено!")
+cursor = conn.cursor()
 
-def myfunc(a, b):
-  return a + b
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS students (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(100),
+        age INTEGER
+    )
+""")
 
-x = map(myfunc, ('apple', 'banana', 'cherry'), ('orange', 'lemon', 'pineapple'))
+conn.commit()
+print("Таблица создана!")
+cursor.execute("DELETE FROM students WHERE name = 'Usha'")
+conn.commit()
 
-ages = [5, 12, 17, 18, 24, 32]
-
-def myFunc(x):
-  if x < 18:
-    return False
-  else:
-    return True
-
-adults = filter(myFunc, ages)
-
-for x in adults:
-  print(x)
-
-from functools import reduce
-a = ["Geeks", "for", "Geeks"]
-r = reduce(lambda x, y: x + " " + y, a)
-print(r)
+cursor.execute("SELECT * FROM students")
+rows = cursor.fetchall()
+for row in rows:
+    print(row)
+try:
+    cursor.execute("INSERT INTO students (name, age) VALUES (%s, %s)", ("Anna", 20))
+    conn.commit()
+    print("Успешно!")
+except Exception as e:
+    conn.rollback()
+    print(f"Ошибка: {e}")
+try:
+        cursor.execute("INSERT INTO students (name, age) VALUES (%s, %s)", ("Bob", "не число"))
+        conn.commit()
+        print("Успешно!")
+except Exception as e:
+        conn.rollback()
+        print(f"Ошибка поймана: {e}")
